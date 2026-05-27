@@ -1,7 +1,9 @@
 package org.example.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 
 public class AccountPage extends BasePage{
 
@@ -20,6 +22,8 @@ public class AccountPage extends BasePage{
     private final By newNameInput =
             By.xpath("//input[@name='name']");
 
+    public final By newEmailInput =
+            By.xpath("//input[@name='email']");
     private final By changeNameSubmitButton =
             By.xpath("//button[@type='submit']");
 
@@ -27,7 +31,7 @@ public class AccountPage extends BasePage{
             By.xpath("//h4[contains(., 'изменено')]");
 
     private final By changeEmailButton =
-            By.xpath("//a[contains(@href,'help') and contains(text(), 'Изменить электронную почту')]");
+            By.xpath("//a[contains(@href,'email') and contains(text(), 'Изменить электронную почту')]");
 
     private final By changePasswordButton =
             By.xpath("//a[contains(@href,'password') and contains(text(), 'Изменить пароль')]");
@@ -57,6 +61,9 @@ public class AccountPage extends BasePage{
             By.xpath("//*[contains(text(),'совпадать')]");
 
     private final By changePasswordSubmitButton =
+            By.xpath("//button[@type='submit']");
+
+    public final By saveEmailButton =
             By.xpath("//button[@type='submit']");
 
     public AccountPage(WebDriver driver) {
@@ -103,8 +110,15 @@ public class AccountPage extends BasePage{
         return find(changeNameSubmitButton).isEnabled();
     }
 
-    public void changeEmail(){
+    public void clickChangeEmail(){
         click(changeEmailButton);
+    }
+
+    public void enterNewEmail(String email){
+        WebElement emailField = driver.findElement(newEmailInput);
+
+        emailField.sendKeys(Keys.HOME);
+        emailField.sendKeys(email);
     }
 
     public void openPrivacy(){

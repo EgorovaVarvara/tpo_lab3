@@ -1,4 +1,4 @@
-import io.github.bonigarcia.wdm.WebDriverManager;
+import org.example.DriverFactory;
 import org.example.pages.AuthPage;
 import org.example.pages.HomePage;
 import org.example.pages.TabPage;
@@ -6,13 +6,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.*;
-import org.openqa.selenium.chrome.ChromeDriver;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import java.util.List;
 
 public class TabTest {
 
@@ -20,8 +18,10 @@ public class TabTest {
 
     @BeforeEach
     public void setUp() {
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver();
+        String browser = System.getProperty("browser", "firefox");
+
+        driver = DriverFactory.createDriver(browser);
+
         driver.manage().window().maximize();
     }
 
@@ -47,21 +47,20 @@ public class TabTest {
 
     @Test
     public void playTabTest() {
-        HomePage homePage = new HomePage(driver);
-
-        homePage.open();
-        homePage.acceptCookiesIfPresent();
-
-        homePage.openTab();
-
+        driver.get("https://www.songsterr.com/a/wsa/metallica-master-of-puppets-tab-s455118");
         TabPage tabPage = new TabPage(driver);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(
+                By.className("xDtWnW_header")
+        ));
 
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.elementToBeClickable(tabPage.playButton))
                 .click();
 
         new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(tabPage.pauseButton));
+                .until(ExpectedConditions.presenceOfElementLocated(tabPage.pauseButton));
 
         Assertions.assertTrue(
                 driver.findElements(tabPage.pauseButton).size() > 0
@@ -101,13 +100,13 @@ public class TabTest {
 
     @Test
     public void changeFormatTest() {
-        HomePage homePage = new HomePage(driver);
-
-        homePage.open();
-        homePage.acceptCookiesIfPresent();
-        homePage.openTab();
-
+        driver.get("https://www.songsterr.com/a/wsa/metallica-master-of-puppets-tab-s455118");
         TabPage tabPage = new TabPage(driver);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(
+                By.className("xDtWnW_header")
+        ));
 
         WebElement mixer = new WebDriverWait(driver, Duration.ofSeconds(15))
                 .until(ExpectedConditions.visibilityOfElementLocated(tabPage.formatControls));

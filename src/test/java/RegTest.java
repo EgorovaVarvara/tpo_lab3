@@ -1,4 +1,5 @@
 import io.github.bonigarcia.wdm.WebDriverManager;
+import org.example.DriverFactory;
 import org.example.pages.AuthPage;
 import org.example.pages.RegPage;
 import org.junit.jupiter.api.AfterEach;
@@ -17,8 +18,10 @@ public class RegTest {
 
     @BeforeEach
     public void setUp() {
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver();
+        String browser = System.getProperty("browser", "firefox");
+
+        driver = DriverFactory.createDriver(browser);
+
         driver.manage().window().maximize();
         signUpPage = new RegPage(driver);
         signUpPage.open();

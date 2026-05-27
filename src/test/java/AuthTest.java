@@ -1,4 +1,5 @@
 import io.github.bonigarcia.wdm.WebDriverManager;
+import org.example.DriverFactory;
 import org.example.pages.AuthPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -13,8 +14,10 @@ public class AuthTest {
 
     @BeforeEach
     public void setUp() {
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver();
+        String browser = System.getProperty("browser", "firefox");
+
+        driver = DriverFactory.createDriver(browser);
+
         driver.manage().window().maximize();
         signInPage = new AuthPage(driver);
         signInPage.open();

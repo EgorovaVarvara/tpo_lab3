@@ -20,6 +20,7 @@ public class MyTabsPage extends BasePage {
     public final By playlistName = By.xpath("//button[contains(@class, 'name')]");
     public final By deletePlaylistButton = By.xpath("//button[contains(@class, 'remove')]");
     public final By renamePlaylistButton = By.xpath("//button[contains(@class, 'rename')]");
+    public final By editPlaylistNameForm = By.xpath("//form[contains(@class, 'playlistEdit')]");
 
     public MyTabsPage(WebDriver driver) {
         super(driver);

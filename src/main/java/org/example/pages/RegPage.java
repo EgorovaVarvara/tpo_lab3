@@ -21,8 +21,8 @@ public class RegPage extends BasePage{
     private final By emptyInputErrorMessage =
             By.xpath("//*[contains(text(),'empty') or contains(text(),'пустым')]");
 
-    private final By wrongFormInputErrorMessage =
-            By.xpath("//*[contains(text(),'Пожалуйста, исправьте ошибки и повторите попытку')]");
+    public final By wrongFormInputErrorMessage =
+            By.xpath("//span[contains(@role,'alert') and contains(text(),'Пожалуйста, исправьте ошибки и попробуйте снова')]");
 
     private final By wrongEmailErrorMessage =
             By.xpath("//*[contains(.,'Неверный адрес электронной почты') or contains(.,'уже существует')]");

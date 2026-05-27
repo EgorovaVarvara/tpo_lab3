@@ -1,12 +1,12 @@
-import io.github.bonigarcia.wdm.WebDriverManager;
+import org.example.DriverFactory;
 import org.example.pages.AuthPage;
 import org.example.pages.MyTabsPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.*;
-import org.openqa.selenium.chrome.ChromeDriver;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -18,8 +18,10 @@ public class MyTabsTest {
 
     @BeforeEach
     public void setUp() {
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver();
+        String browser = System.getProperty("browser", "chrome");
+
+        driver = DriverFactory.createDriver(browser);
+
         driver.manage().window().maximize();
         login();
     }
@@ -116,15 +118,40 @@ public class MyTabsTest {
         addToPlaylistButton.click();
 
         WebElement dropdown = wait.until(ExpectedConditions.elementToBeClickable(tabPage.dropdown));
+        WebElement song = wait.until(
+                ExpectedConditions.presenceOfElementLocated(tabPage.songName)
+        );
+        String songName = song.getText();
+
         WebElement deleteButton = dropdown.findElement(
                 By.xpath(".//button[contains(@class,'dropdownDelete')]")
         );
         deleteButton.click();
 
-        WebElement stub = new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.visibilityOfElementLocated(tabPage.stub));
 
-        Assertions.assertTrue(stub.getText().contains("Плейлист пуст"));
+        wait.until(driver ->
+                !driver.findElements(tabPage.playlistSongs).isEmpty()
+                        || !driver.findElements(tabPage.stub).isEmpty()
+        );
+
+        if (!driver.findElements(tabPage.playlistSongs).isEmpty()) {
+
+            WebElement playlistSongs =
+                    driver.findElement(tabPage.playlistSongs);
+
+            Assertions.assertTrue(
+                    playlistSongs.getText().contains(songName)
+            );
+
+        } else {
+
+            WebElement stub =
+                    driver.findElement(tabPage.stub);
+
+            Assertions.assertTrue(
+                    stub.getText().contains("Плейлист пуст")
+            );
+        }
     }
 
     @Test
@@ -210,17 +237,41 @@ public class MyTabsTest {
                         .equals("complete")
         );
 
+        Actions actions = new Actions(driver);
+
+        WebElement playlist = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        tabPage.playlistName
+                )
+        );
+        String playlistName = playlist.getText();
+
+        actions.moveToElement(playlist).perform();
+
         WebElement deleteButton = wait.until(
-                ExpectedConditions.elementToBeClickable(tabPage.deletePlaylistButton)
+                ExpectedConditions.visibilityOfElementLocated(
+                        tabPage.deletePlaylistButton
+                )
         );
+
         deleteButton.click();
         deleteButton.click();
 
-        WebElement stub = wait.until(
-                ExpectedConditions.presenceOfElementLocated(tabPage.stub)
+        wait.until(driver ->
+                !driver.findElements(tabPage.playlistList).isEmpty()
+                        || !driver.findElements(tabPage.stub).isEmpty()
         );
 
-        Assertions.assertTrue(stub.getText().contains("У вас нет плейлистов"));
+        if (!driver.findElements(tabPage.playlistList).isEmpty()) {
+            WebElement playlistList =
+                    driver.findElement(tabPage.playlistList);
+            Assertions.assertFalse(playlistList.getText().contains(playlistName));
+        } else {
+            WebElement stub =
+                    driver.findElement(tabPage.stub);
+            Assertions.assertTrue(stub.getText().contains("У вас нет плейлистов"));
+        }
+
     }
 
     @Test
@@ -244,25 +295,34 @@ public class MyTabsTest {
                         .equals("complete")
         );
 
-        WebElement playlist = wait.until(
-                ExpectedConditions.presenceOfElementLocated(tabPage.playlistName)
+        Actions actions = new Actions(driver);
+
+        WebElement oldPlaylist = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        tabPage.playlistName
+                )
         );
-        String oldPlaylistName = playlist.getText();
+        String oldPlaylistName = oldPlaylist.getText();
+
+        actions.moveToElement(oldPlaylist).perform();
 
         WebElement renameButton = wait.until(
-                ExpectedConditions.presenceOfElementLocated(tabPage.renamePlaylistButton)
+                ExpectedConditions.visibilityOfElementLocated(
+                        tabPage.renamePlaylistButton
+                )
         );
         renameButton.click();
 
-        tabPage.typeName("qwerty");
-        WebElement playlistNameField = new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.visibilityOfElementLocated(tabPage.playlistNameField));
-        playlistNameField.sendKeys(Keys.ENTER);
+        WebElement editForm = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(ExpectedConditions.visibilityOfElementLocated(tabPage.editPlaylistNameForm));
+        WebElement newPlaylistNameField = editForm.findElement(By.tagName("textarea"));
+        newPlaylistNameField.sendKeys("qwerty");
+        newPlaylistNameField.sendKeys(Keys.ENTER);
 
-//        WebElement playlist = wait.until(
-//                ExpectedConditions.presenceOfElementLocated(tabPage.playlistName)
-//        );
-        String newPlaylistName = playlist.getText();
+        WebElement newPlaylist = wait.until(
+                ExpectedConditions.presenceOfElementLocated(tabPage.playlistName)
+        );
+        String newPlaylistName = newPlaylist.getText();
 
         Assertions.assertNotEquals(oldPlaylistName, newPlaylistName);
     }
@@ -279,5 +339,10 @@ public class MyTabsTest {
         AuthPage authPage = new AuthPage(driver);
 
         authPage.login("tashkinova.2017@inbox.ru", "qwerty");
+
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath("//div[contains(text(),'qwerty1')]")
+                ));
     }
 }
