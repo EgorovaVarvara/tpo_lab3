@@ -22,7 +22,7 @@ public class RegPage extends BasePage{
             By.xpath("//*[contains(text(),'empty') or contains(text(),'пустым')]");
 
     public final By wrongFormInputErrorMessage =
-            By.xpath("//span[contains(@role,'alert') and contains(text(),'Пожалуйста, исправьте ошибки и попробуйте снова')]");
+            By.xpath("//span[contains(@role,'alert') and contains(text(),'исправьте ошибки')]");
 
     private final By wrongEmailErrorMessage =
             By.xpath("//*[contains(.,'Неверный адрес электронной почты') or contains(.,'уже существует')]");
@@ -38,6 +38,9 @@ public class RegPage extends BasePage{
 
     private final By signUpButton =
             By.xpath("//button[@type='submit']");
+
+    private final By acceptCookiesButton =
+            By.xpath("//button[@aria-label='Принять все' and @type='submit']");
 
     public RegPage(WebDriver driver) {
         super(driver);
@@ -74,11 +77,18 @@ public class RegPage extends BasePage{
     }
 
     public void login(String name, String email, String password, boolean click) {
+        acceptCookies();
         enterName(name);
         enterEmail(email);
         enterPassword(password);
         clickCheckbox(click);
         clickSignUp();
+    }
+
+    public void acceptCookies(){
+        if (isDisplayed(acceptCookiesButton)) {
+            click(acceptCookiesButton);
+        }
     }
 
     public void goToSignIn() {

@@ -66,6 +66,9 @@ public class AccountPage extends BasePage{
     public final By saveEmailButton =
             By.xpath("//button[@type='submit']");
 
+    private final By acceptCookiesButton =
+            By.xpath("//button[@aria-label='Принять все' and @type='submit']");
+
     public AccountPage(WebDriver driver) {
         super(driver);
     }
@@ -82,10 +85,17 @@ public class AccountPage extends BasePage{
     }
 
     public void changePassword(String password, String passwordAgain){
+        acceptCookies();
         click(changePasswordButton);
         enterPassword(password);
         enterAgainPassword(passwordAgain);
         click(changePasswordSubmitButton);
+    }
+
+    public void acceptCookies(){
+        if (isDisplayed(acceptCookiesButton)) {
+            click(acceptCookiesButton);
+        }
     }
 
     public void logout(){

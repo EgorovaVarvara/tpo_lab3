@@ -22,19 +22,23 @@ public class NewTabPage extends BasePage{
             By.xpath("//button[contains(., 'аудиофайл')]");
 
     private final By registeredSubmitAIButton =
-            By.xpath("//button[@aria-label='Транскрибировать таб с помощью ИИ']");
+            By.xpath(
+                    "//button[contains(.,'Транскрибировать таб')] " +
+                            "| //a[contains(.,'Транскрибировать таб')]"
+            );
 
     private final By unregisteredSubmitAIButton =
             By.xpath("//a[@href='/signin?next=ai' and contains(.,'Транскрибировать')]");
 
     private final By transcribePreviewButton =
-            By.xpath("//button[contains(, 'превью')]");
+            By.xpath("//button[@aria-label='Транскрибировать превью']");
 
     private final By createAnywaysButton =
-            By.xpath("//button[contains(, 'в любом случае')]");
+            By.xpath("//button[contains(., 'в любом случае')]");
 
     private final By emptyTabButton =
-            By.xpath("//button[@aria-label='Создать пустой таб']");
+            By.xpath("//button[@aria-label='Создать пустой таб'] " +
+                    "| //a[contains(., 'Создать пустой таб')]");
 
     private final By wrongFormInputErrorMessage =
             By.xpath("//*[contains(text(),'повторите попытку')]");
@@ -79,6 +83,24 @@ public class NewTabPage extends BasePage{
             click(registeredSubmitAIButton);
             System.out.println("registered button clicked");
 
+            wait.until(driver ->
+                    driver.findElement(transcribePreviewButton).isDisplayed()
+            );
+
+            if (!driver.findElements(transcribePreviewButton).isEmpty()
+                    && driver.findElement(transcribePreviewButton).isDisplayed()) {
+
+                click(transcribePreviewButton);
+                System.out.println("Transcribe clicked");
+
+                wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(createAnywaysButton)
+                );
+
+                click(createAnywaysButton);
+                System.out.println("Create anyways clicked");
+            }
+
         } else if (!driver.findElements(unregisteredSubmitAIButton).isEmpty()
                 && driver.findElement(unregisteredSubmitAIButton).isDisplayed()) {
 
@@ -89,17 +111,7 @@ public class NewTabPage extends BasePage{
             System.out.println("Nothing was clicked");
         }
 
-        if (!driver.findElements(transcribePreviewButton).isEmpty()
-                && driver.findElement(transcribePreviewButton).isDisplayed()) {
 
-            click(transcribePreviewButton);
-        }
-
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(createAnywaysButton)
-        );
-
-        click(createAnywaysButton);
     }
 
     public void createEmptyTab(){

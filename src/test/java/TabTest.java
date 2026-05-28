@@ -166,6 +166,6 @@ public class TabTest {
         driver.get("https://www.songsterr.com/signin");
         AuthPage authPage = new AuthPage(driver);
 
-        authPage.login("tashkinova.2017@inbox.ru", "qwerty");
+        authPage.login("1tashkinova.2017@inbox.ru", "qwerty");
     }
 }

@@ -62,13 +62,13 @@ public class AccountTest {
 
     @Test
     public void changeNameTest(){
-        accountPage.changeName("qwerty1");
+        accountPage.changeName("qwerty12");
         accountPage.submitChangeName();
 
         Assertions.assertTrue(accountPage.isChangeNameMessageDisplayed());
 
         accountPage.open();
-        accountPage.changeName("qwerty1");
+        accountPage.changeName("qwerty12");
 
         Assertions.assertFalse(accountPage.ifSubmitNameButtonEnabled());
     }
