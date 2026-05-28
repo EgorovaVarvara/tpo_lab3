@@ -27,8 +27,11 @@ public class RegPage extends BasePage{
     private final By wrongEmailErrorMessage =
             By.xpath("//*[contains(.,'Неверный адрес электронной почты') or contains(.,'уже существует')]");
 
-    private final By wrongPasswordErrorMessage =
+    private final By shortPasswordErrorMessage =
             By.xpath("//*[contains(text(),'Должно быть не менее 5 символов')]");
+
+    private final By longPasswordErrorMessage =
+            By.xpath("//*[contains(text(),'200 символов')]");
 
     private final By emptyCheckboxErrorMessage =
             By.xpath("//*[contains(text(),'Должно быть отмечено')]");
@@ -108,7 +111,11 @@ public class RegPage extends BasePage{
     }
 
     public boolean isWrongPasswordErrorMessageDisplayed(){
-        return isDisplayed(wrongPasswordErrorMessage);
+        return isDisplayed(shortPasswordErrorMessage) || isDisplayed(longPasswordErrorMessage);
+    }
+
+    public boolean isLongNameMessageDisplayed(){
+        return isDisplayed(longPasswordErrorMessage);
     }
 
     public boolean isWrongFormInputErrorMessageDisplayed() {

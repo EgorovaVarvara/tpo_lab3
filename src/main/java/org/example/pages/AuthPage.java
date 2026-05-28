@@ -26,6 +26,9 @@ public class AuthPage extends BasePage{
     private final By errorMessage =
             By.xpath("//*[contains(text(),'Invalid') or contains(text(),'incorrect') or contains(text(),'Неверный')]");
 
+    private final By longPasswordErrorMessage =
+            By.xpath("//*[contains(text(),'200 символов')]");
+
     public AuthPage(WebDriver driver) {
         super(driver);
     }
@@ -70,6 +73,10 @@ public class AuthPage extends BasePage{
 
     public boolean isErrorMessageDisplayed() {
         return isDisplayed(errorMessage);
+    }
+
+    public boolean isLongMessageDisplayed(){
+        return isDisplayed(longPasswordErrorMessage);
     }
 
 }

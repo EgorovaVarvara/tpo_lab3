@@ -37,6 +37,18 @@ public class AuthTest {
     }
 
     @Test
+    public void longPasswordTest(){
+        signInPage.login(
+                "wrong@email.com",
+                "123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789123456789"
+        );
+
+        Assertions.assertTrue(
+                signInPage.isLongMessageDisplayed()
+        );
+    }
+
+    @Test
     public void openLoginPageTest() {
 
         Assertions.assertTrue(

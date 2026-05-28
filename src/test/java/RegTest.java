@@ -75,6 +75,22 @@ public class RegTest {
     }
 
     @Test
+    public void longNameTest(){
+        signUpPage.login(
+                "123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890",
+                "evorovarvar@gmail.com",
+                "12345",
+                true
+        );
+        Assertions.assertTrue(
+                signUpPage.isWrongFormInputErrorMessageDisplayed()
+        );
+        Assertions.assertTrue(
+                signUpPage.isLongNameMessageDisplayed()
+        );
+    }
+
+    @Test
     public void emptyEmailTest(){
         signUpPage.login(
                 "12345",
@@ -155,6 +171,24 @@ public class RegTest {
                 "12345",
                 "evorovarvara7@gmail.com",
                 "123",
+                true
+        );
+
+        Assertions.assertTrue(
+                signUpPage.isWrongFormInputErrorMessageDisplayed()
+        );
+
+        Assertions.assertTrue(
+                signUpPage.isWrongPasswordErrorMessageDisplayed()
+        );
+    }
+
+    @Test
+    public void longPasswordTest(){
+        signUpPage.login(
+                "12345",
+                "evorovarvara7@gmail.com",
+                "123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890123234567890",
                 true
         );
 

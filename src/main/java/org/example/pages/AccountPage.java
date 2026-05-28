@@ -46,7 +46,7 @@ public class AccountPage extends BasePage{
             By.xpath("//a[contains(@href,'terms')]");
 
     private final By wrongFormInputErrorMessage =
-            By.xpath("//*[contains(text(),'повторите попытку')]");
+            By.xpath("//*[contains(text(),'попробуйте снова')]");
 
     private final By passwordInput =
             By.xpath("//input[@name='password']");
@@ -56,6 +56,9 @@ public class AccountPage extends BasePage{
 
     private final By wrongPasswordErrorMessage =
             By.xpath("//*[contains(text(),'не менее 5 символов') or contains(text(), 'пустым')]");
+
+    private final By longPasswordErrorMessage =
+            By.xpath("//*[contains(text(),'200 символов')]");
 
     private final By unmatchedPasswordsErrorMessage =
             By.xpath("//*[contains(text(),'совпадать')]");
@@ -152,7 +155,7 @@ public class AccountPage extends BasePage{
     }
 
     public boolean isWrongPasswordErrorMessageDisplayed(){
-        return isDisplayed(wrongPasswordErrorMessage);
+        return isDisplayed(wrongPasswordErrorMessage) || isDisplayed(longPasswordErrorMessage);
     }
 
     public boolean isUnmatchedPasswordsErrorMessage(){
