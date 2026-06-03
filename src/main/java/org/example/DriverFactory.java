@@ -15,9 +15,13 @@ public class DriverFactory {
                 WebDriverManager.firefoxdriver().setup();
                 return new FirefoxDriver();
 
-            default:
+            case "chrome":
                 WebDriverManager.chromedriver().setup();
                 return new ChromeDriver();
+
+            default:
+                throw new IllegalArgumentException(
+                        "Unknown browser: " + browser);
         }
     }
 }

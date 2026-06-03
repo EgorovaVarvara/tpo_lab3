@@ -5,6 +5,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
@@ -12,28 +14,47 @@ public class AuthTest {
     private WebDriver driver;
     private AuthPage signInPage;
 
-    @BeforeEach
-    public void setUp() {
-        String browser = System.getProperty("browser", "firefox");
 
-        driver = DriverFactory.createDriver(browser);
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void invalidLoginTest(String browser) {
 
-        driver.manage().window().maximize();
-        signInPage = new AuthPage(driver);
-        signInPage.open();
+        WebDriver driver = DriverFactory.createDriver(browser);
+
+        try {
+
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            signInPage.login(
+                    "wrong@email.com",
+                    "wrongpassword"
+            );
+
+            Assertions.assertTrue(
+                    signInPage.isErrorMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void invalidLoginTest() {
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void openLoginPageTest(String browser) {
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        signInPage.login(
-                "wrong@email.com",
-                "wrongpassword"
-        );
+        try {
 
-        Assertions.assertTrue(
-                signInPage.isErrorMessageDisplayed()
-        );
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("signin")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
     @Test
@@ -48,68 +69,110 @@ public class AuthTest {
         );
     }
 
-    @Test
-    public void openLoginPageTest() {
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void loginFormElementsTest(String browser) {
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("signin")
-        );
+        try {
+
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            Assertions.assertTrue(
+                    driver.getPageSource().contains("email")
+            );
+
+            Assertions.assertTrue(
+                    driver.getPageSource().contains("password")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void loginFormElementsTest() {
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void goToSignUpTest(String browser) {
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                driver.getPageSource().contains("email")
-        );
+        try {
 
-        Assertions.assertTrue(
-                driver.getPageSource().contains("password")
-        );
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            signInPage.goToSignUp();
+
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("signup")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void goToSignUpTest() {
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void goToForgotPasswordPageTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        signInPage.goToSignUp();
+        try {
 
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("signup")
-        );
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            signInPage.goToForgotPassPage();
+
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("password")
+            );
+
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("forgot")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void goToForgotPasswordPageTest(){
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void goToPrivacyPageTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        signInPage.goToForgotPassPage();
+        try {
 
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("password")
-        );
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            signInPage.goToPrivacy();
 
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("forgot")
-        );
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("privacy")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void goToPrivacyPageTest(){
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void goToTermsPageTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        signInPage.goToPrivacy();
+        try {
 
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("privacy")
-        );
-    }
+            driver.manage().window().maximize();
+            signInPage = new AuthPage(driver);
+            signInPage.open();
+            signInPage.goToTerms();
 
-    @Test
-    public void goToTermsPageTest(){
-
-        signInPage.goToTerms();
-
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("terms")
-        );
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("terms")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
     @AfterEach

@@ -6,6 +6,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -16,63 +18,109 @@ public class RegTest {
     private WebDriver driver;
     private RegPage signUpPage;
 
-    @BeforeEach
-    public void setUp() {
-        String browser = System.getProperty("browser", "firefox");
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void goToSignInTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        driver = DriverFactory.createDriver(browser);
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.goToSignIn();
 
-        driver.manage().window().maximize();
-        signUpPage = new RegPage(driver);
-        signUpPage.open();
+            Assertions.assertTrue(
+                    driver.getCurrentUrl().contains("signin")
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void goToSignInTest(){
-        signUpPage.goToSignIn();
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void emptyFormTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                driver.getCurrentUrl().contains("signin")
-        );
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "",
+                    "",
+                    "",
+                    false
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isEmptyInputErrorMessageDisplayed()
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isEmptyCheckboxErrorMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void emptyFormTest(){
-        signUpPage.login(
-                "",
-                "",
-                "",
-                false
-        );
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void emptyNameTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
-
-        Assertions.assertTrue(
-                signUpPage.isEmptyInputErrorMessageDisplayed()
-        );
-
-        Assertions.assertTrue(
-                signUpPage.isEmptyCheckboxErrorMessageDisplayed()
-        );
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "",
+                    "evorovarvar@gmail.com",
+                    "12345",
+                    true
+            );
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+            Assertions.assertTrue(
+                    signUpPage.isEmptyInputErrorMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void emptyNameTest(){
-        signUpPage.login(
-                "",
-                "evorovarvar@gmail.com",
-                "12345",
-                true
-        );
-        Assertions.assertTrue(
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
-        Assertions.assertTrue(
-                signUpPage.isEmptyInputErrorMessageDisplayed()
-        );
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void emptyEmailTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
+
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "12345",
+                    "",
+                    "12345",
+                    true
+            );
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+            Assertions.assertTrue(
+                    signUpPage.isEmptyInputErrorMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
+
 
     @Test
     public void longNameTest(){
@@ -91,7 +139,7 @@ public class RegTest {
     }
 
     @Test
-    public void emptyEmailTest(){
+    public void emptyEmailTest() {
         signUpPage.login(
                 "12345",
                 "",
@@ -104,83 +152,150 @@ public class RegTest {
         Assertions.assertTrue(
                 signUpPage.isEmptyInputErrorMessageDisplayed()
         );
+
     }
 
-    @Test
-    public void wrongEmailTest(){
-        signUpPage.login(
-                "12345",
-                "12345",
-                "12345",
-                true
-        );
 
-        Assertions.assertTrue(
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void wrongEmailTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                signUpPage.isWrongEmailMessageDisplayed()
-        );
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "12345",
+                    "12345",
+                    "12345",
+                    true
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongEmailMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void existingEmailTest() throws InterruptedException {
-        signUpPage.login(
-                "12345",
-                "evorovarvara7@gmail.com",
-                "12345",
-                true
-        );
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void existingEmailTest(String browser) throws InterruptedException {
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "12345",
+                    "evorovarvara7@gmail.com",
+                    "12345",
+                    true
+            );
 
-        wait.until(driver ->
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
-        wait.until(driver ->
-                signUpPage.isWrongEmailMessageDisplayed()
-        );
+            wait.until(driver1 ->
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
 
-        Assertions.assertTrue(
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
-        Assertions.assertTrue(
-                signUpPage.isWrongEmailMessageDisplayed()
-        );
+            wait.until(driver1 ->
+                    signUpPage.isWrongEmailMessageDisplayed()
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+            Assertions.assertTrue(
+                    signUpPage.isWrongEmailMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void emptyPasswordTest(){
-        signUpPage.login(
-                "12345",
-                "evorovarvara7@gmail.com",
-                "",
-                true
-        );
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void emptyPasswordTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "12345",
+                    "evorovarvara7@gmail.com",
+                    "",
+                    true
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void shortPasswordTest(){
-        signUpPage.login(
-                "12345",
-                "evorovarvara7@gmail.com",
-                "123",
-                true
-        );
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void shortPasswordTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(
-                signUpPage.isWrongFormInputErrorMessageDisplayed()
-        );
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "12345",
+                    "evorovarvara7@gmail.com",
+                    "123",
+                    true
+            );
 
-        Assertions.assertTrue(
-                signUpPage.isWrongPasswordErrorMessageDisplayed()
-        );
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongPasswordErrorMessageDisplayed()
+            );
+        } finally {
+            driver.quit();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void unclickedCheckboxTest(String browser) {
+        WebDriver driver = DriverFactory.createDriver(browser);
+
+        try {
+            driver.manage().window().maximize();
+            signUpPage = new RegPage(driver);
+            signUpPage.open();
+            signUpPage.login(
+                    "12345",
+                    "evorovarvara7@gmail.com",
+                    "123",
+                    false
+            );
+
+            Assertions.assertTrue(
+                    signUpPage.isWrongFormInputErrorMessageDisplayed()
+            );
+
+        } finally {
+            driver.quit();
+        }
     }
 
     @Test

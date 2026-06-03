@@ -6,6 +6,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -21,93 +23,217 @@ public class AccountTest {
     private AccountPage accountPage;
 
 
-    @BeforeEach
-    public void setUp() {
-        String browser = System.getProperty("browser", "firefox");
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void logoutTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        driver = DriverFactory.createDriver(browser);
+        try {
 
-        driver.manage().window().maximize();
-        authPage = new AuthPage(driver);
-        authPage.open();
-        authPage.login(
-                "1tashkinova.2017@inbox.ru",
-                "qwerty"
-        );
-        accountPage = new AccountPage(driver);
-        accountPage.open();
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.logout();
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(driver1 ->
+                    driver1.getCurrentUrl().contains("signin"));
+
+            Assertions.assertTrue(driver.getCurrentUrl().contains("signin"));
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void logoutTest(){
-        accountPage.logout();
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void plusTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(driver ->
-                driver.getCurrentUrl().contains("signin"));
+        try {
 
-        Assertions.assertTrue(driver.getCurrentUrl().contains("signin"));
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.clickPlus();
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(driver1 ->
+                    driver1.getCurrentUrl().contains("plus"));
+
+            Assertions.assertTrue(driver.getCurrentUrl().contains("plus"));
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void plusTest(){
-        accountPage.clickPlus();
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void changeNameTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(driver ->
-                driver.getCurrentUrl().contains("plus"));
+        try {
 
-        Assertions.assertTrue(driver.getCurrentUrl().contains("plus"));
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.changeName("qwerty12");
+            accountPage.submitChangeName();
+
+            Assertions.assertTrue(accountPage.isChangeNameMessageDisplayed());
+
+            accountPage.open();
+            accountPage.changeName("qwerty12");
+
+            Assertions.assertFalse(accountPage.ifSubmitNameButtonEnabled());
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void changeNameTest(){
-        accountPage.changeName("qwerty12");
-        accountPage.submitChangeName();
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void changeEmptyNameTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(accountPage.isChangeNameMessageDisplayed());
+        try {
 
-        accountPage.open();
-        accountPage.changeName("qwerty12");
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.changeName("");
 
-        Assertions.assertFalse(accountPage.ifSubmitNameButtonEnabled());
+            Assertions.assertFalse(accountPage.ifSubmitNameButtonEnabled());
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void changeEmptyNameTest(){
-        accountPage.changeName("");
 
-        Assertions.assertFalse(accountPage.ifSubmitNameButtonEnabled());
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void changeEmptyPasswordTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
+
+        try {
+
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.changePassword("", "");
+
+            Assertions.assertTrue(accountPage.isWrongFormInputMessageDisplayed());
+            Assertions.assertTrue(accountPage.isWrongPasswordErrorMessageDisplayed());
+        } finally {
+            driver.quit();
+        }
     }
 
-    // е получится проверить потому что смена почты раз в месяц
-    @Test
-    public void changeEmailTest(){
-        accountPage.clickChangeEmail();
-        accountPage.enterNewEmail("qwerty");
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void changeUnmatchedPasswordTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(accountPage.saveEmailButton))
-                        .click();
-        WebElement name = driver.findElement(accountPage.newEmailInput);
-        System.out.println(name.getText());
+        try {
 
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.changePassword("qwerty", "qwert");
+
+            Assertions.assertTrue(accountPage.isWrongFormInputMessageDisplayed());
+            Assertions.assertTrue(accountPage.isUnmatchedPasswordsErrorMessage());
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void changeEmptyPasswordTest(){
-        accountPage.changePassword("", "");
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void changePasswordTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(accountPage.isWrongFormInputMessageDisplayed());
-        Assertions.assertTrue(accountPage.isWrongPasswordErrorMessageDisplayed());
+        try {
+
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.changePassword("qwerty", "qwerty");
+
+            Assertions.assertTrue(accountPage.isChangePasswordMessageDisplayed());
+        } finally {
+            driver.quit();
+        }
     }
 
-    @Test
-    public void changeUnmatchedPasswordTest(){
-        accountPage.changePassword("qwerty", "qwert");
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void openPrivacyTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
 
-        Assertions.assertTrue(accountPage.isWrongFormInputMessageDisplayed());
-        Assertions.assertTrue(accountPage.isUnmatchedPasswordsErrorMessage());
+        try {
+
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.openPrivacy();
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(driver1 ->
+                    driver1.getCurrentUrl().contains("privacy"));
+
+            Assertions.assertTrue(driver.getCurrentUrl().contains("privacy"));
+        } finally {
+            driver.quit();
+        }
     }
 
     @Test
@@ -121,33 +247,31 @@ public class AccountTest {
         Assertions.assertTrue(accountPage.isWrongPasswordErrorMessageDisplayed());
     }
 
-    @Test
-    public void changePasswordTest(){
-        accountPage.changePassword("qwerty", "qwerty");
+    @ParameterizedTest
+    @ValueSource(strings = {"chrome", "firefox"})
+    public void openTermsTest(String browser){
+        WebDriver driver = DriverFactory.createDriver(browser);
+        try {
 
-        Assertions.assertTrue(accountPage.isChangePasswordMessageDisplayed());
-    }
+            driver.manage().window().maximize();
+            authPage = new AuthPage(driver);
+            authPage.open();
+            authPage.login(
+                    "1tashkinova.2017@inbox.ru",
+                    "qwerty"
+            );
+            accountPage = new AccountPage(driver);
+            accountPage.open();
+            accountPage.openTerms();
 
-    @Test
-    public void openPrivacyTest(){
-        accountPage.openPrivacy();
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(driver1 ->
+                    driver1.getCurrentUrl().contains("terms"));
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(driver ->
-                driver.getCurrentUrl().contains("privacy"));
-
-        Assertions.assertTrue(driver.getCurrentUrl().contains("privacy"));
-    }
-
-    @Test
-    public void openTermsTest(){
-        accountPage.openTerms();
-
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(driver ->
-                driver.getCurrentUrl().contains("terms"));
-
-        Assertions.assertTrue(driver.getCurrentUrl().contains("terms"));
+            Assertions.assertTrue(driver.getCurrentUrl().contains("terms"));
+        } finally {
+            driver.quit();
+        }
     }
 
     @AfterEach

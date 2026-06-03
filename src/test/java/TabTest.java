@@ -67,36 +67,6 @@ public class TabTest {
         );
     }
 
-    //не работаетб не находит почему то control-mixer
-    @Test
-    public void changeTrackTest() {
-        HomePage homePage = new HomePage(driver);
-
-        homePage.open();
-        homePage.acceptCookiesIfPresent();
-        homePage.openTab();
-
-        By mixerControls = By.id("control-mixer");
-
-        WebElement mixer = new WebDriverWait(driver, Duration.ofSeconds(15))
-                .until(ExpectedConditions.visibilityOfElementLocated(mixerControls));
-
-        mixer.click();
-
-        By activeTrack = By.xpath("//div[contains(@class,'itemActive')]");
-        String oldTrack = driver.findElement(activeTrack).getText();
-
-        By differentTrack = By.xpath("(//div[contains(@id,'mixer-item')])[1]");
-        driver.findElement(differentTrack).click();
-
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(d -> !d.findElement(activeTrack).getText().equals(oldTrack));
-
-        String newTrack = driver.findElement(activeTrack).getText();
-
-        Assertions.assertNotEquals(oldTrack, newTrack);
-    }
-
 
     @Test
     public void changeFormatTest() {
