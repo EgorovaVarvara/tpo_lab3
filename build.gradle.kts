@@ -34,3 +34,27 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+tasks.register<Test>("chromeTest") {
+    useJUnitPlatform()
+
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+
+    systemProperty("browser", "chrome")
+    maxParallelForks = 1
+}
+
+tasks.register<Test>("firefoxTest") {
+    useJUnitPlatform()
+
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+
+    systemProperty("browser", "firefox")
+    maxParallelForks = 1
+}
+
+tasks.register<Test>("parallelTests") {
+    dependsOn("chromeTest", "firefoxTest")
+}

@@ -62,13 +62,13 @@ public class AccountTest {
 
     @Test
     public void changeNameTest(){
-        accountPage.changeName("qwerty12");
+        accountPage.changeName("qwerty1234");
         accountPage.submitChangeName();
 
         Assertions.assertTrue(accountPage.isChangeNameMessageDisplayed());
 
         accountPage.open();
-        accountPage.changeName("qwerty12");
+        accountPage.changeName("qwerty1234");
 
         Assertions.assertFalse(accountPage.ifSubmitNameButtonEnabled());
     }
@@ -81,18 +81,18 @@ public class AccountTest {
     }
 
     // е получится проверить потому что смена почты раз в месяц
-    @Test
-    public void changeEmailTest(){
-        accountPage.clickChangeEmail();
-        accountPage.enterNewEmail("qwerty");
-
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(accountPage.saveEmailButton))
-                        .click();
-        WebElement name = driver.findElement(accountPage.newEmailInput);
-        System.out.println(name.getText());
-
-    }
+//    @Test
+//    public void changeEmailTest(){
+//        accountPage.clickChangeEmail();
+//        accountPage.enterNewEmail("qwerty");
+//
+//        new WebDriverWait(driver, Duration.ofSeconds(10))
+//                .until(ExpectedConditions.elementToBeClickable(accountPage.saveEmailButton))
+//                        .click();
+//        WebElement name = driver.findElement(accountPage.newEmailInput);
+//        System.out.println(name.getText());
+//
+//    }
 
     @Test
     public void changeEmptyPasswordTest(){

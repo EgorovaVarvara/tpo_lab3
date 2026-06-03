@@ -46,7 +46,7 @@ public class AccountPage extends BasePage{
             By.xpath("//a[contains(@href,'terms')]");
 
     private final By wrongFormInputErrorMessage =
-            By.xpath("//*[contains(text(),'попробуйте снова')]");
+            By.xpath("//*[contains(text(),'повторите попытку')]");
 
     private final By passwordInput =
             By.xpath("//input[@name='password']");

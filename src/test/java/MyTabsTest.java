@@ -342,7 +342,7 @@ public class MyTabsTest {
 
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOfElementLocated(
-                        By.xpath("//div[contains(text(),'qwerty12')]")
+                        By.xpath("//div[contains(text(),'qwerty1234')]")
                 ));
     }
 }
